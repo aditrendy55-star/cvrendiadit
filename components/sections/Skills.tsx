@@ -207,7 +207,7 @@ export default function Skills() {
         transition={{ duration: 0.7, ease: [0.21, 0.47, 0.32, 0.98], delay: 0.18 }}
         className="relative mx-auto min-h-[670px] max-w-7xl overflow-x-clip overflow-y-visible sm:min-h-[690px]"
       >
-        <div className="origin-top" style={{ transform: "scale(0.92)" }}>
+        <div className="origin-top scale-[0.92] sm:scale-[0.82]">
           <motion.div
             className="relative h-full touch-pan-y"
             drag="x"

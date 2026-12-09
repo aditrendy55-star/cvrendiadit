@@ -2,7 +2,15 @@
 
 import Image from "next/image";
 import { AnimatePresence, MotionConfig, motion, useReducedMotion } from "framer-motion";
-import { ArrowUpRight, LayoutGrid, List } from "lucide-react";
+import {
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  Images,
+  LayoutGrid,
+  List,
+  X,
+} from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Section from "@/components/ui/Section";
 import SectionHeading from "@/components/ui/SectionHeading";
@@ -18,7 +26,7 @@ type DrawingItem = {
   alt: string;
 };
 
-type ShowcaseItem = {
+type ShowcaseItemContent = {
   title: string;
   meta: string;
   tag?: string;
@@ -27,8 +35,21 @@ type ShowcaseItem = {
   alt: string;
   description: string;
   bullets: string[];
-  href?: string;
 };
+
+type ShowcaseItem = ShowcaseItemContent &
+  (
+    | {
+        type: "gallery";
+        galleryImages: { src: string; alt: string }[];
+        href?: never;
+      }
+    | {
+        type?: "link";
+        href?: string;
+        galleryImages?: never;
+      }
+  );
 
 type LayoutMode = "list" | "cards";
 
@@ -59,66 +80,229 @@ const DRAWINGS: DrawingItem[] = [
   },
 ];
 
+function createDesignGalleryImages(folder: string, subject: string, count: number) {
+  return Array.from({ length: count }, (_, index) => {
+    const imageNumber = String(index + 1).padStart(2, "0");
+
+    return {
+      src: `/portfolio/${folder}/${imageNumber}.webp`,
+      alt: `Desain grafis ${subject} ${imageNumber}`,
+    };
+  });
+}
+
+const IAGARAGE_DESIGNS = createDesignGalleryImages(
+  "desain-grafis-iagarage",
+  "IAGARAGE Carwash",
+  18,
+);
+const RM_PAGARUYUNG_DESIGNS = createDesignGalleryImages(
+  "desain-grafis-rm-pagaruyung",
+  "RM Pagaruyung",
+  3,
+);
+const NASGOR_RANTAU_DESIGNS = createDesignGalleryImages(
+  "desain-grafis-nasgor-rantau",
+  "Nasgor Rantau",
+  6,
+);
+const DOMITE_CAFE_DESIGNS = createDesignGalleryImages(
+  "desain-grafis-domite-cafe",
+  "Domite Cafe",
+  8,
+);
+
 const DIGITAL_PROJECTS: ShowcaseItem[] = [
   {
     title: "Website IAGARAGE Carwash",
     meta: "Website · Frontend",
     tag: "E-Commerce & Operations",
     date: "Jan 2026",
-    image: "/placeholders/digital-01.svg",
-    alt: "Screenshot website IAGARAGE Carwash (placeholder)",
-    description: "Proyek website untuk memperkenalkan layanan dan produk IAGARAGE.",
-    bullets: ["Halaman produk dan distributor", "Konten artikel dan informasi layanan"],
+    image: "/portfolio-iagarage-before-after.webp",
+    alt: "Tampilan website IAGARAGE Carwash",
+    description: "Merancang UI/UX dan mengembangkan website IAGARAGE Carwash dengan halaman produk, informasi franchise dan distributor, artikel, layanan, serta sistem kasir POS.",
+    bullets: ["Perancangan UI/UX serta pengembangan halaman produk, franchise/distributor, artikel, layanan, dan kasir POS"],
+    href: "https://iagarage.id/",
   },
   {
-    title: "Konten Visual Canva",
-    meta: "Desain · Konten digital",
-    tag: "Desain & Konten Digital",
-    date: "Mar 2026",
-    image: "/placeholders/tools-01.svg",
-    alt: "Contoh desain konten Canva (placeholder)",
-    description: "Kumpulan materi visual untuk kebutuhan promosi dan media sosial.",
-    bullets: ["Konten promosi", "Template visual untuk kanal digital"],
+    title: "Lampung NEW",
+    meta: "Website · Jelajah Lampung",
+    tag: "Pariwisata & Konten",
+    date: "2025",
+    image: "/portfolio-lampungnew.webp",
+    alt: "Tampilan beranda website Lampung NEW",
+    description: "Platform eksplorasi destinasi, cerita lokal, dan panduan perjalanan Lampung.",
+    bullets: ["Pencarian destinasi lokal, cerita, dan rencana perjalanan"],
+    href: "https://www.lampungnew.com/",
   },
   {
-    title: "Spreadsheet & RAB",
-    meta: "Spreadsheet · Administrasi",
-    tag: "Administrasi Digital",
-    date: "Mei 2026",
-    image: "/placeholders/drawing-01.svg",
-    alt: "Contoh spreadsheet dan RAB (placeholder)",
-    description: "Contoh dokumen digital untuk pencatatan, perhitungan, dan perencanaan.",
-    bullets: ["Rekap data dan perhitungan", "Rencana anggaran biaya"],
+    title: "MeRantau",
+    meta: "Web App · Estimasi Biaya Hidup",
+    tag: "Budgeting",
+    date: "2026",
+    image: "/portfolio-merantau-six.webp",
+    alt: "Tampilan website estimasi biaya hidup di rantau",
+    description: "Website untuk membantu calon perantau memperkirakan biaya hidup di kota tujuan, termasuk kebutuhan makan, tempat tinggal, dan transportasi.",
+    bullets: ["Perbandingan biaya makan, sewa, dan transportasi antar kota"],
+    href: "https://merantau-six.vercel.app/",
   },
   {
-    title: "Landing Page Promosi UMKM (Dummy)",
-    meta: "Website · Landing Page",
-    tag: "Website & Promosi",
-    date: "Jul 2026",
-    image: "/placeholders/digital-01.svg",
-    alt: "Placeholder dummy landing page promosi UMKM",
-    description: "Contoh dummy halaman promosi digital untuk menampilkan produk dan informasi usaha.",
-    bullets: ["Ringkasan produk dan keunggulan", "Tombol ajakan dan informasi kontak"],
+    title: "Manajemen Keuangan Roti Bakar",
+    meta: "Dashboard · Sistem Keuangan",
+    tag: "Dashboard Operasional",
+    date: "2026",
+    image: "/portfolio-manajemen-keuangan.webp",
+    alt: "Tampilan dashboard sistem keuangan Roti Bakar",
+    description: "Dashboard sistem keuangan Roti Bakar untuk memantau aktivitas dan operasional usaha.",
+    bullets: ["Pengelolaan sesi, keuangan, produk, bahan, dan laporan"],
+    href: "https://manajemen-keuangan-ruddy.vercel.app/dashboard",
   },
   {
-    title: "Dashboard Penjualan Marketplace (Dummy)",
-    meta: "Dashboard · Analisis Data",
-    tag: "Dashboard & Analisis Data",
-    date: "Sep 2026",
-    image: "/placeholders/tools-01.svg",
-    alt: "Placeholder dummy dashboard penjualan marketplace",
-    description: "Contoh dummy dashboard untuk merangkum performa penjualan marketplace.",
-    bullets: ["Ringkasan pesanan dan omzet", "Visualisasi tren penjualan"],
+    title: "Kembang Lampung",
+    meta: "Website · Toko Online",
+    tag: "E-Commerce",
+    date: "2026",
+    image: "/portfolio-kembang-lampung.webp",
+    alt: "Tampilan website toko Kembang Lampung",
+    description: "Website toko Kembang Lampung dengan katalog produk dan pengalaman belanja online.",
+    bullets: ["Katalog produk, cerita brand, dan fitur keranjang belanja"],
+    href: "https://kembanglampung.vercel.app/",
   },
   {
-    title: "Konten Media Sosial (Dummy)",
-    meta: "Desain · Media Sosial",
-    tag: "Desain & Media Sosial",
-    date: "Nov 2026",
-    image: "/placeholders/drawing-03.svg",
-    alt: "Placeholder dummy konten media sosial",
-    description: "Contoh dummy materi visual untuk publikasi dan promosi di media sosial.",
-    bullets: ["Materi promosi produk", "Format visual untuk beberapa kanal"],
+    title: "Lakopi Dummy Caffe",
+    meta: "Website · Profil Kafe",
+    tag: "Website UMKM",
+    date: "2026",
+    image: "/portfolio-lakopi.webp",
+    alt: "Tampilan website Lakopi",
+    description: "Website demo kafe Lakopi yang menampilkan menu, galeri, ulasan, dan informasi lokasi.",
+    bullets: ["Profil kafe, menu, galeri, ulasan, dan informasi lokasi"],
+    href: "https://lakopidummycaffe.vercel.app/",
+  },
+  {
+    title: "Kalkulator Fee Shopee & TikTok",
+    meta: "Spreadsheet · E-Commerce",
+    tag: "Kalkulator Harga & Fee",
+    date: "2026",
+    image: "/portfolio-spreadsheet-shopee-tiktok.webp",
+    alt: "Spreadsheet kalkulator harga, fee marketplace, dan pendapatan bersih",
+    description: "Spreadsheet e-commerce untuk menghitung harga jual, fee admin dan affiliate, biaya flat, serta pendapatan bersih di Shopee dan TikTok Shop.",
+    bullets: ["Kalkulator harga jual dan pendapatan bersih dengan perhitungan fee marketplace"],
+    href: "https://docs.google.com/spreadsheets/d/1Fz24JrA6IxOh22AC7ynFL0Ti7R6QEvBrPMVn1VNM4y4/edit?usp=sharing",
+    type: "link",
+  },
+  {
+    title: "Konten Media Sosial Lampung NEW",
+    meta: "TikTok · Konten Wisata",
+    tag: "Pengelolaan Media Sosial",
+    date: "2026",
+    image: "/portfolio-lampungnew-tiktok.webp",
+    alt: "Konten TikTok Lampung NEW tentang Pantai Muntun",
+    description: "Berperan dalam perencanaan konten serta penyuntingan video wisata untuk publikasi di akun TikTok Lampung NEW.",
+    bullets: ["Perencanaan konten dan editing video TikTok Lampung NEW"],
+    href: "https://www.tiktok.com/@lampungnew_/video/7600926590129720584?is_from_webapp=1&sender_device=pc&web_id=7689520088374445576",
+  },
+  {
+    title: "Pengelolaan Media Sosial Domite Cafe & Resto",
+    meta: "Instagram · Manajemen Media Sosial",
+    tag: "Pengelolaan Media Sosial",
+    date: "2026",
+    image: "/portfolio-domite-instagram.webp",
+    alt: "Tampilan profil Instagram Domite Cafe and Resto",
+    description: "Pengelolaan media sosial Domite Cafe & Resto untuk menampilkan menu, suasana, dan informasi usaha.",
+    bullets: ["Pengelolaan dan publikasi konten Instagram Domite Cafe & Resto"],
+    href: "https://www.instagram.com/domitecafeandresto/",
+  },
+  {
+    title: "Pengelolaan Media Sosial IAGARAGE Official & Otomotif Care",
+    meta: "Instagram · TikTok · Facebook",
+    tag: "Pengelolaan Media Sosial",
+    date: "2026",
+    image: "/portfolio-iagarage-social.webp",
+    alt: "Tampilan profil Instagram IAGARAGE Official",
+    description: "Mengelola konten media sosial IAGARAGE Official dan IAGARAGE Otomotif Care di Instagram, TikTok, dan Facebook, serta turut berperan dalam perencanaan konten dan sebagai talent pendukung.",
+    bullets: ["Pengelolaan media sosial, perencanaan konten, dan kontribusi sebagai talent pendukung"],
+    href: "https://www.instagram.com/iagarageofficial/",
+  },
+  {
+    title: "Pengelolaan Media Sosial CepotTech",
+    meta: "Instagram · TikTok · Facebook",
+    tag: "Startup Digital",
+    date: "2025",
+    image: "/portfolio-cepotech-social.webp",
+    alt: "Tampilan profil TikTok CepotTech",
+    description: "Turut merintis startup digital CepotTech sekaligus mengelola kehadiran brand di Instagram, TikTok, dan Facebook melalui perencanaan serta publikasi konten.",
+    bullets: ["Perintisan brand startup digital dan pengelolaan konten di tiga platform media sosial"],
+    href: "https://www.tiktok.com/@cepottech.id/video/7598990918590483719?is_from_webapp=1&sender_device=pc&web_id=7689520088374445576",
+  },
+  {
+    title: "Mengelola Medsos dan Ads Luyu Palembang",
+    meta: "Instagram · TikTok · Facebook · Meta Ads",
+    tag: "Pengelolaan Media Sosial & Iklan",
+    date: "2026",
+    image: "/portfolio-luyu-palembang.webp",
+    alt: "Materi promosi Luyu Palembang untuk wheel loader",
+    description: "Mengelola kehadiran Luyu Palembang di Instagram, TikTok, dan Facebook, sekaligus merancang serta menjalankan Meta Ads untuk memperluas jangkauan promosi produk.",
+    bullets: ["Pengelolaan konten media sosial dan kampanye Meta Ads Luyu Palembang"],
+    href: "https://www.tiktok.com/@luyumachinery.palembang?is_from_webapp=1&sender_device=pc",
+  },
+  {
+    title: "Pengelolaan Meta Ads IAGARAGE",
+    meta: "Meta Ads · Facebook",
+    tag: "Iklan Digital",
+    date: "2026",
+    image: "/portfolio-iagarage-meta-ads.webp",
+    alt: "Tampilan dashboard Meta Ads Manager IAGARAGE",
+    description: "Mengelola Meta Ads untuk dua akun Facebook: IAGARAGE Detailing dan IAGARAGE Otomotif Care, termasuk promosi produk Otomotif Care.",
+    bullets: ["Pengelolaan iklan Facebook untuk kedua akun dan produk IAGARAGE Otomotif Care"],
+  },
+  {
+    title: "Desain Grafis IAGARAGE Carwash",
+    meta: "Desain Grafis · IAGARAGE Carwash",
+    tag: "Desain Grafis",
+    date: "2026",
+    image: IAGARAGE_DESIGNS[0].src,
+    alt: IAGARAGE_DESIGNS[0].alt,
+    description: "Ragam materi visual promosi IAGARAGE Carwash, dari desain produk hingga konten informatif yang memperkuat identitas brand.",
+    bullets: ["Desain produk dan materi promosi IAGARAGE Carwash"],
+    type: "gallery",
+    galleryImages: IAGARAGE_DESIGNS,
+  },
+  {
+    title: "Desain Grafis RM Pagaruyung",
+    meta: "Desain Grafis · RM Pagaruyung",
+    tag: "Desain Grafis",
+    date: "2026",
+    image: RM_PAGARUYUNG_DESIGNS[0].src,
+    alt: RM_PAGARUYUNG_DESIGNS[0].alt,
+    description: "Koleksi desain visual RM Pagaruyung yang menampilkan menu dan materi promosi dengan nuansa khas rumah makan Padang.",
+    bullets: ["Desain menu dan materi promosi RM Pagaruyung"],
+    type: "gallery",
+    galleryImages: RM_PAGARUYUNG_DESIGNS,
+  },
+  {
+    title: "Desain Grafis Nasgor Rantau",
+    meta: "Desain Grafis · Nasgor Rantau",
+    tag: "Desain Grafis",
+    date: "2026",
+    image: NASGOR_RANTAU_DESIGNS[0].src,
+    alt: NASGOR_RANTAU_DESIGNS[0].alt,
+    description: "Beragam desain promosi Nasgor Rantau, mulai dari identitas brand dan materi menu hingga kebutuhan visual di lokasi usaha.",
+    bullets: ["Identitas brand, menu, dan materi promosi Nasgor Rantau"],
+    type: "gallery",
+    galleryImages: NASGOR_RANTAU_DESIGNS,
+  },
+  {
+    title: "Desain Grafis Domite Cafe",
+    meta: "Desain Grafis · Domite Cafe",
+    tag: "Desain Grafis",
+    date: "2026",
+    image: DOMITE_CAFE_DESIGNS[0].src,
+    alt: DOMITE_CAFE_DESIGNS[0].alt,
+    description: "Materi visual Domite Cafe yang memadukan promosi menu dan informasi pelanggan untuk mendukung komunikasi brand.",
+    bullets: ["Konten promosi menu dan informasi Domite Cafe"],
+    type: "gallery",
+    galleryImages: DOMITE_CAFE_DESIGNS,
   },
 ];
 
@@ -139,6 +323,12 @@ const SHOWCASE_ITEMS: Record<Exclude<TabKey, "drawings">, ShowcaseItem[]> = {
 function DigitalProjectGallery({ items }: { items: ShowcaseItem[] }) {
   const reduceMotion = useReducedMotion();
   const [columnCount, setColumnCount] = useState(1);
+  const [activeGallery, setActiveGallery] = useState<ShowcaseItem | null>(null);
+  const galleryTriggerRef = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!activeGallery) galleryTriggerRef.current?.focus();
+  }, [activeGallery]);
 
   useEffect(() => {
     const tabletQuery = window.matchMedia("(min-width: 640px)");
@@ -181,7 +371,8 @@ function DigitalProjectGallery({ items }: { items: ShowcaseItem[] }) {
               key={`${item.title}-${index}`}
               role="listitem"
               initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-              animate={{ opacity: 1, y: 0 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.1 }}
               transition={{
                 duration: reduceMotion ? 0 : 0.3,
                 delay: reduceMotion ? 0 : Math.min(index * 0.035, 0.2),
@@ -194,6 +385,7 @@ function DigitalProjectGallery({ items }: { items: ShowcaseItem[] }) {
                   src={item.image}
                   alt={item.alt}
                   fill
+                  loading="lazy"
                   sizes="(min-width: 1024px) 28vw, (min-width: 640px) 44vw, 88vw"
                   className="object-cover saturate-[0.82] transition-[filter,transform] duration-500 group-hover:scale-[1.03] group-hover:saturate-100"
                 />
@@ -203,6 +395,35 @@ function DigitalProjectGallery({ items }: { items: ShowcaseItem[] }) {
                     {item.title}
                   </h3>
                 </div>
+                {item.type === "gallery" ? (
+                  <button
+                    type="button"
+                    aria-label={`Buka galeri ${item.title}`}
+                    onClick={(event) => {
+                      galleryTriggerRef.current = event.currentTarget;
+                      setActiveGallery(item);
+                    }}
+                    className="absolute inset-0 z-[3] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-accent"
+                  >
+                    <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/70 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-wider text-white backdrop-blur-sm">
+                      <Images size={13} aria-hidden="true" />
+                      Lihat gambar
+                    </span>
+                  </button>
+                ) : item.href ? (
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Buka ${item.title} di tab baru`}
+                    className="absolute inset-0 z-[3] cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-accent"
+                  >
+                    <span className="absolute right-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/70 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-wider text-white backdrop-blur-sm">
+                      Buka tautan
+                      <ArrowUpRight size={13} aria-hidden="true" />
+                    </span>
+                  </a>
+                ) : null}
               </div>
 
               <div className="pf-project-card-content px-4 py-3.5 sm:px-5 sm:py-4">
@@ -231,7 +452,134 @@ function DigitalProjectGallery({ items }: { items: ShowcaseItem[] }) {
           ))}
         </div>
       ))}
+      {activeGallery ? (
+        <ProjectGalleryDialog
+          item={activeGallery}
+          onClose={() => setActiveGallery(null)}
+        />
+      ) : null}
     </div>
+  );
+}
+
+function ProjectGalleryDialog({
+  item,
+  onClose,
+}: {
+  item: ShowcaseItem;
+  onClose: () => void;
+}) {
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const images = item.galleryImages ?? [];
+  const activeImage = images[activeIndex];
+  const touchStartX = useRef<number | null>(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+
+    dialog.showModal();
+    return () => {
+      if (dialog.open) dialog.close();
+    };
+  }, []);
+
+  const showPrevious = () => {
+    setActiveIndex((index) => (index - 1 + images.length) % images.length);
+  };
+  const showNext = () => {
+    setActiveIndex((index) => (index + 1) % images.length);
+  };
+
+  if (!images.length) return null;
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-labelledby="pf-gallery-title"
+      onCancel={(event) => {
+        event.preventDefault();
+        onClose();
+      }}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "ArrowLeft") showPrevious();
+        if (event.key === "ArrowRight") showNext();
+      }}
+      className="pf-gallery-dialog m-auto w-[min(92vw,64rem)] max-w-none overflow-hidden rounded-2xl border border-white/15 bg-zinc-950 p-0 text-foreground shadow-2xl backdrop:bg-black/80"
+    >
+      <div className="flex items-center justify-between gap-4 border-b border-white/10 px-4 py-3 sm:px-5">
+        <div className="min-w-0">
+          <h2 id="pf-gallery-title" className="truncate text-sm font-semibold sm:text-base">
+            {item.title}
+          </h2>
+          <p aria-live="polite" className="mt-0.5 font-mono text-[10px] text-zinc-400">
+            Gambar {activeIndex + 1} dari {images.length}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <button
+            type="button"
+            autoFocus
+            aria-label="Tutup galeri"
+            onClick={onClose}
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/15 text-zinc-300 transition-colors hover:bg-white/10 hover:text-white"
+          >
+            <X size={17} aria-hidden="true" />
+          </button>
+        </div>
+      </div>
+
+      {activeImage ? (
+        <div
+          className="relative flex h-[min(68vh,42rem)] min-h-56 items-center justify-center bg-black/40 p-3 sm:p-6"
+          onTouchStart={(event) => {
+            touchStartX.current = event.touches[0]?.clientX ?? null;
+          }}
+          onTouchEnd={(event) => {
+            const startX = touchStartX.current;
+            const endX = event.changedTouches[0]?.clientX;
+            touchStartX.current = null;
+            if (startX === null || endX === undefined) return;
+            if (startX - endX > 40) showNext();
+            if (endX - startX > 40) showPrevious();
+          }}
+        >
+          <Image
+            key={activeImage.src}
+            src={activeImage.src}
+            alt={activeImage.alt}
+            fill
+            loading="lazy"
+            sizes="(min-width: 1040px) 60rem, 92vw"
+            className="select-none object-contain p-3 sm:p-6"
+          />
+          {images.length > 1 ? (
+            <>
+              <button
+                type="button"
+                aria-label="Gambar sebelumnya"
+                onClick={showPrevious}
+                className="absolute left-2 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white backdrop-blur-sm transition-colors hover:bg-black"
+              >
+                <ChevronLeft size={20} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label="Gambar berikutnya"
+                onClick={showNext}
+                className="absolute right-2 top-1/2 z-10 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-white/20 bg-black/70 text-white backdrop-blur-sm transition-colors hover:bg-black"
+              >
+                <ChevronRight size={20} aria-hidden="true" />
+              </button>
+            </>
+          ) : null}
+        </div>
+      ) : null}
+    </dialog>
   );
 }
 
@@ -245,8 +593,14 @@ function SelectableShowcase({
   mode: LayoutMode;
 }) {
   const [activeIndex, setActiveIndex] = useState(0);
+  const [linkPreviewReadyIndex, setLinkPreviewReadyIndex] = useState<number | null>(null);
+  const [activeGallery, setActiveGallery] = useState<ShowcaseItem | null>(null);
+  const galleryTriggerRef = useRef<HTMLButtonElement>(null);
   const reduceMotion = useReducedMotion();
   const activeItem = items[activeIndex];
+  useEffect(() => {
+    if (!activeGallery) galleryTriggerRef.current?.focus();
+  }, [activeGallery]);
   const layoutTransition = useMemo(
     () =>
       reduceMotion
@@ -254,132 +608,206 @@ function SelectableShowcase({
         : { type: "spring" as const, stiffness: 240, damping: 30 },
     [reduceMotion],
   );
+  const cardsPerPage = 5;
+  const cardPageStart = Math.floor(activeIndex / cardsPerPage) * cardsPerPage;
+  const visibleItems = items.slice(cardPageStart, cardPageStart + cardsPerPage);
+  const cardPageEnd = cardPageStart + visibleItems.length;
   const inactiveDesktopCardWidth =
-    items.length > 6 ? "lg:w-[8%]" : items.length > 4 ? "lg:w-[11%]" : "lg:w-[15%]";
+    visibleItems.length > 4
+      ? "lg:w-[11%]"
+      : visibleItems.length > 2
+        ? "lg:w-[15%]"
+        : "lg:w-[22%]";
 
   return (
     <div className="pf-selection-frame">
       {mode === "list" && id === "showcase-digital" ? (
         <DigitalProjectGallery items={items} />
       ) : mode === "cards" ? (
-        <div
-          role="list"
-          aria-label="Proyek pilihan"
-          className={`pf-accordion ${
-            mode === "cards" ? "pf-mobile-card-stack" : ""
-          } flex h-full min-w-0 snap-x snap-mandatory gap-2 overflow-x-auto lg:overflow-hidden`}
-        >
-          {items.map((item, index) => {
-            const isActive = index === activeIndex;
-
-            return (
-              <motion.article
-                key={`${item.title}-${index}`}
-                layout
-                transition={layoutTransition}
-                role="listitem"
-                data-stack-active={isActive}
-                className={`group relative h-full min-w-0 shrink-0 snap-center overflow-hidden rounded-2xl border bg-zinc-900/80 transition-colors duration-300 ${
-                  isActive
-                    ? "w-[84%] border-white/25 shadow-[0_24px_64px_-40px_rgba(0,0,0,0.9)] lg:w-auto lg:flex-1"
-                    : `w-[4.5rem] border-white/15 ${inactiveDesktopCardWidth} lg:flex-none`
-                }`}
+        <div className="flex h-full min-h-0 flex-col gap-3">
+          <div className="flex shrink-0 items-center justify-between px-1">
+            <p aria-live="polite" className="font-mono text-[10px] uppercase tracking-[0.16em] text-zinc-400">
+              Proyek {cardPageStart + 1}–{cardPageEnd} dari {items.length}
+            </p>
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                aria-label="Tampilkan kelompok proyek sebelumnya"
+                disabled={cardPageStart === 0}
+                onClick={() => {
+                  setLinkPreviewReadyIndex(null);
+                  setActiveIndex(Math.max(0, cardPageStart - cardsPerPage));
+                }}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-zinc-300 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
               >
-                <Image
-                  src={item.image}
-                  alt=""
-                  fill
-                  sizes={
-                    isActive
-                      ? "(min-width: 1024px) 65vw, 84vw"
-                      : "(min-width: 1024px) 90px, 72px"
-                  }
-                  className={`object-cover transition-[filter,transform] duration-700 ${
-                    isActive
-                      ? "scale-100 opacity-80"
-                      : "scale-110 opacity-55 grayscale group-hover:scale-100 group-hover:opacity-70 group-hover:grayscale-0"
-                  }`}
-                />
-                <div
-                  aria-hidden
-                  className={`absolute inset-0 transition-colors duration-500 ${
-                    isActive
-                      ? "bg-gradient-to-t from-black/95 via-black/15 to-black/5"
-                      : "bg-black/25"
-                  }`}
-                />
+                <ChevronLeft size={17} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label="Tampilkan kelompok proyek berikutnya"
+                disabled={cardPageEnd >= items.length}
+                onClick={() => {
+                  setLinkPreviewReadyIndex(null);
+                  setActiveIndex(Math.min(cardPageStart + cardsPerPage, items.length - 1));
+                }}
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-zinc-300 transition-colors hover:border-white/30 hover:bg-white/10 hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
+              >
+                <ChevronRight size={17} aria-hidden="true" />
+              </button>
+            </div>
+          </div>
 
-                <button
-                  type="button"
-                  aria-controls={`${id}-detail`}
-                  aria-expanded={isActive}
-                  aria-pressed={isActive}
-                  aria-label={`Tampilkan detail ${item.title}`}
-                  onClick={() => setActiveIndex(index)}
-                  className="absolute inset-0 z-10 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-accent"
-                />
+          <div
+            role="list"
+            aria-label="Proyek pilihan"
+            className="pf-accordion pf-mobile-card-stack flex min-h-0 min-w-0 flex-1 snap-x snap-mandatory gap-2 overflow-x-auto lg:overflow-hidden"
+          >
+            {visibleItems.map((item, visibleIndex) => {
+              const index = cardPageStart + visibleIndex;
+              const isActive = index === activeIndex;
 
-                {isActive ? (
-                  <AnimatePresence mode="wait" initial={false}>
-                    <motion.div
-                      key={`${activeIndex}-${item.title}`}
-                      id={`${id}-detail`}
-                      initial={reduceMotion ? false : { opacity: 0, y: 12 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={reduceMotion ? undefined : { opacity: 0, y: 8 }}
-                      transition={{ duration: reduceMotion ? 0 : 0.28, ease: "easeOut" }}
-                      className="pointer-events-none absolute inset-x-0 bottom-0 z-20 max-h-[85%] overflow-y-auto p-4 sm:p-6"
+              return (
+                <motion.article
+                  key={`${item.title}-${index}`}
+                  layout
+                  transition={layoutTransition}
+                  role="listitem"
+                  data-stack-active={isActive}
+                  className={`group relative h-full min-w-0 shrink-0 snap-center overflow-hidden rounded-2xl border bg-zinc-900/80 transition-colors duration-300 ${
+                    isActive
+                      ? "w-[60%] border-white/25 shadow-[0_24px_64px_-40px_rgba(0,0,0,0.9)] lg:w-auto lg:flex-1"
+                      : `w-12 border-white/15 ${inactiveDesktopCardWidth} lg:flex-none`
+                  }`}
+                >
+                  <Image
+                    src={item.image}
+                    alt=""
+                    fill
+                    sizes={
+                      isActive
+                        ? "(min-width: 1024px) 55vw, 60vw"
+                        : "(min-width: 1024px) 15vw, 48px"
+                    }
+                    className={`object-cover transition-[filter,transform] duration-700 ${
+                      isActive
+                        ? "scale-100 opacity-80"
+                        : "scale-110 opacity-55 grayscale group-hover:scale-100 group-hover:opacity-70 group-hover:grayscale-0"
+                    }`}
+                  />
+                  <div
+                    aria-hidden
+                    className={`absolute inset-0 transition-colors duration-500 ${
+                      isActive
+                        ? "bg-gradient-to-t from-black/95 via-black/15 to-black/5"
+                        : "bg-black/25"
+                    }`}
+                  />
+
+                  <button
+                    type="button"
+                    aria-controls={`${id}-detail`}
+                    aria-expanded={isActive}
+                    aria-pressed={isActive}
+                    aria-haspopup={
+                      item.href && isActive && linkPreviewReadyIndex === index
+                        ? "dialog"
+                        : undefined
+                    }
+                    aria-label={
+                      item.href && isActive && linkPreviewReadyIndex === index
+                        ? `Lihat gambar ${item.title}`
+                        : `Tampilkan detail ${item.title}`
+                    }
+                    onClick={(event) => {
+                      if (typeof item.href !== "string") {
+                        setActiveIndex(index);
+                        return;
+                      }
+
+                      if (!isActive || linkPreviewReadyIndex !== index) {
+                        setActiveIndex(index);
+                        setLinkPreviewReadyIndex(index);
+                        return;
+                      }
+
+                      galleryTriggerRef.current = event.currentTarget;
+                      setActiveGallery({
+                        title: item.title,
+                        meta: item.meta,
+                        image: item.image,
+                        alt: item.alt,
+                        description: item.description,
+                        bullets: item.bullets,
+                        type: "gallery",
+                        galleryImages: [{ src: item.image, alt: item.alt }],
+                      });
+                    }}
+                    className="absolute inset-0 z-10 cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-4px] focus-visible:outline-accent"
+                  />
+                  {isActive && item.type === "gallery" ? (
+                    <button
+                      type="button"
+                      aria-haspopup="dialog"
+                      aria-label={`Lihat gambar ${item.title}`}
+                      onClick={(event) => {
+                        galleryTriggerRef.current = event.currentTarget;
+                        setActiveGallery(item);
+                      }}
+                      className="absolute right-4 top-4 z-30 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-black/70 px-2.5 py-1.5 font-mono text-[9px] uppercase tracking-wider text-white backdrop-blur-sm transition-colors hover:border-accent/60 hover:text-accent focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent"
                     >
-                      <h3 className="mt-1 text-base font-semibold leading-tight text-white sm:text-xl">
-                        {item.title}
-                      </h3>
-                      <p className="mt-2 max-w-2xl text-[11px] leading-relaxed text-zinc-200 sm:text-sm">
-                        {item.description}
-                      </p>
-                      <ul className="mt-2 space-y-1">
-                        {item.bullets.map((bullet) => (
-                          <li
-                            key={bullet}
-                            className="flex gap-2 text-[10px] leading-relaxed text-zinc-300 sm:text-xs"
+                      <Images size={13} aria-hidden="true" />
+                      Lihat gambar
+                    </button>
+                  ) : null}
+
+                  {isActive ? (
+                    <AnimatePresence mode="wait" initial={false}>
+                      <motion.div
+                        key={`${activeIndex}-${item.title}`}
+                        id={`${id}-detail`}
+                        initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={reduceMotion ? undefined : { opacity: 0, y: 8 }}
+                        transition={{ duration: reduceMotion ? 0 : 0.28, ease: "easeOut" }}
+                        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 max-h-[85%] overflow-y-auto p-4 sm:p-6"
+                      >
+                        <h3 className="mt-1 text-base font-semibold leading-tight text-white sm:text-xl">
+                          {item.title}
+                        </h3>
+                        <p className="mt-2 max-w-2xl text-[11px] leading-relaxed text-zinc-200 sm:text-sm">
+                          {item.description}
+                        </p>
+                        {item.href ? (
+                          <a
+                            href={item.href}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="pointer-events-auto relative mt-3 inline-flex items-center gap-1 text-xs font-medium text-accent transition-colors hover:text-white"
                           >
-                            <span
-                              className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-accent"
-                              aria-hidden="true"
-                            />
-                            <span>{bullet}</span>
-                          </li>
-                        ))}
-                      </ul>
-                      {item.href ? (
-                        <a
-                          href={item.href}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="pointer-events-auto relative mt-3 inline-flex items-center gap-1 text-xs font-medium text-accent transition-colors hover:text-white"
-                        >
-                          Lihat proyek <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </a>
-                      ) : null}
-                    </motion.div>
-                  </AnimatePresence>
-                ) : (
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
-                  >
-                    <span className="pf-stack-collapsed-label max-h-[78%] overflow-hidden font-mono text-[10px] uppercase leading-tight tracking-[0.16em] text-white [writing-mode:vertical-rl]">
-                      {item.title}
+                            Lihat proyek <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
+                          </a>
+                        ) : null}
+                      </motion.div>
+                    </AnimatePresence>
+                  ) : (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center"
+                    >
+                      <span className="pf-stack-collapsed-label max-h-[78%] overflow-hidden font-mono text-[10px] uppercase leading-tight tracking-[0.16em] text-white [writing-mode:vertical-rl]">
+                        {item.title}
+                      </span>
                     </span>
-                  </span>
-                )}
-                {isActive ? (
-                  <span className="pointer-events-none absolute left-4 top-4 z-20 max-w-[calc(100%-2rem)] truncate rounded-full border border-white/15 bg-black/70 px-3 py-1 font-mono text-[9px] uppercase tracking-[0.16em] text-zinc-100 backdrop-blur-sm sm:text-[10px]">
-                    {item.meta}
-                  </span>
-                ) : null}
-              </motion.article>
-            );
-          })}
+                  )}
+                  {isActive ? (
+                    <span className="pointer-events-none absolute left-4 top-4 z-20 max-w-[calc(100%-2rem)] truncate rounded-full border border-white/15 bg-black/70 px-3 py-1 font-mono text-[9px] uppercase tracking-[0.16em] text-zinc-100 backdrop-blur-sm sm:text-[10px]">
+                      {item.meta}
+                    </span>
+                  ) : null}
+                </motion.article>
+              );
+            })}
+          </div>
         </div>
       ) : (
         <div className="grid h-full min-h-0 min-w-0 grid-cols-1 md:grid-cols-[minmax(230px,0.82fr)_minmax(0,1.8fr)]">
@@ -483,6 +911,12 @@ function SelectableShowcase({
           </div>
         </div>
       )}
+      {mode === "cards" && activeGallery ? (
+        <ProjectGalleryDialog
+          item={activeGallery}
+          onClose={() => setActiveGallery(null)}
+        />
+      ) : null}
     </div>
   );
 }
@@ -573,7 +1007,7 @@ export default function PortfolioShowcase() {
         index="02"
         eyebrow="Portofolio Showcase"
         title="Portofolio Showcase"
-        description="Jelajahi gambar, proyek digital, dan pengalaman pilihan. Beberapa visual masih berupa placeholder."
+        description="Thumbnail website dan spreadsheet dapat membuka tautan; kumpulan desain dibuka sebagai galeri yang bisa digeser. Beberapa visual masih berupa placeholder."
         align="center"
         size="large"
       />

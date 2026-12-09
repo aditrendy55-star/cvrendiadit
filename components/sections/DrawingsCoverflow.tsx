@@ -91,7 +91,7 @@ function MobileStack({ items }: Props) {
             transition={transition}
             role="listitem"
             data-stack-active={isActive}
-            className="pf-drawing-stack-card"
+            className="pf-drawing-stack-card relative"
           >
             <Image
               src={item.image}
